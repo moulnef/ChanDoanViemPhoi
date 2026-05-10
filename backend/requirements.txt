@@ -1,0 +1,25 @@
+# Backend API Dependencies
+# Hệ thống Chẩn đoán Viêm phổi từ X-quang
+
+# Web Framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# CORS & Security
+python-multipart==0.0.20
+
+# AI/ML (sẽ dùng khi tích hợp model thật)
+# torch==2.0.1
+# torchvision==0.15.2
+# opencv-python==4.8.1.78
+# pytorch-grad-cam==1.5.4
+
+# Utilities
+Pillow==11.1.0
+numpy==1.24.3
+python-dotenv==1.0.1
+pydantic==2.10.4
+
+# Testing
+pytest==8.3.4
+httpx==0.28.1
