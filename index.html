@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Điều Khiển Y Tế - Phát Hiện Bệnh Từ Ảnh X-Quang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066CC;
+            --success: #00AA00;
+            --warning: #FFCC00;
+            --error: #CC0000;
+            --bg-light: #F5F5F5;
+            --text-dark: #333333;
+            --border-color: #DDDDDD;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #004499);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Left Panel - Upload Area */
+        .upload-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upload-panel h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        /* Drag & Drop Zone */
+        .drop-zone {
+            border: 3px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #FAFAFA;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--primary);
+            background-color: #F0F5FF;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--primary);
+            background-color: #E6F0FF;
+            transform: scale(1.02);
+        }
+
+        .drop-zone.has-file {
+            border-style: solid;
+            background-color: white;
+        }
+
+        .drop-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .drop-zone p {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .drop-zone-hint {
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 1rem;
+        }
+
+        .file-preview {
+            display: none;
+            width: 100%;
+            border-radius: 4px;
+        }
+
+        .file-preview.active {
+            display: block;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .file-info {
+            background: #F9F9F9;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .file-info strong {
+            color: var(--text-dark);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0052A3;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #E8E8E8;
+            color: var(--text-dark);
+            flex: 1;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #D0D0D0;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Hidden File Input */
+        #fileInput {
+            display: none;
+        }
+
+        /* Right Panel - Result Area */
+        .result-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-panel h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .result-empty {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            min-height: 300px;
+            color: #999;
+        }
+
+        .result-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Loading State */
+        .result-loading {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+        }
+
+        .result-loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-text {
+            font-size: 0.95rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        /* Result Content */
+        .result-content {
+            display: none;
+        }
+
+        .result-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-container {
+            width: 100%;
+            background: #F0F0F0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        .result-image {
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        /* Confidence Score */
+        .confidence-section {
+            background: #F9F9F9;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .confidence-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 24px;
+            background: #E0E0E0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--error), var(--warning), var(--success));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 4px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .confidence-percentage {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            min-width: 50px;
+        }
+
+        /* Analysis Details */
+        .analysis-details {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .analysis-details h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Error State */
+        .alert {
+            display: none;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        .alert-error {
+            background-color: #FFE6E6;
+            color: #CC0000;
+            border-left: 4px solid var(--error);
+        }
+
+        .alert-success {
+            background-color: #E6FFE6;
+            color: #00AA00;
+            border-left: 4px solid var(--success);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .container {
+                margin: 1rem auto;
+            }
+
+            .dashboard {
+                gap: 1rem;
+            }
+
+            .drop-zone {
+                min-height: 200px;
+                padding: 1rem;
+            }
+
+            .drop-icon {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🏥 Bảng Điều Khiển Y Tế</h1>
+        <p>Phân Tích Ảnh X-Quang Thông Minh - Phát Hiện Bệnh Tự Động</p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Alert Messages -->
+        <div class="alert alert-error" id="errorAlert">
+            <strong>Lỗi:</strong> <span id="errorMessage"></span>
+        </div>
+        <div class="alert alert-success" id="successAlert">
+            <strong>Thành công:</strong> Ảnh đã được phân tích thành công!
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard">
+            <!-- Left Panel: Upload -->
+            <div class="upload-panel">
+                <h2>📁 Tải Lên Ảnh X-Quang</h2>
+
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-icon">📷</div>
+                    <div>
+                        <p><strong>Kéo thả ảnh X-quang tại đây</strong></p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">hoặc nhấp để duyệt</p>
+                    </div>
+                    <img id="filePreview" class="file-preview" alt="Xem trước">
+                </div>
+
+                <div class="file-info">
+                    <div><strong>Định dạng hỗ trợ:</strong> JPEG, PNG</div>
+                    <div><strong>Kích thước tối đa:</strong> 10MB</div>
+                    <div><strong>Đề xuất:</strong> Ảnh X-quang y tế độ tương phản cao</div>
+                    <div id="fileSize" style="margin-top: 0.5rem; display: none;"><strong>Kích thước tệp:</strong> <span id="fileSizeValue"></span></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="uploadBtn">Tải Lên Ảnh</button>
+                    <button class="btn-secondary" id="clearBtn" disabled>Xóa</button>
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div class="result-panel">
+                <h2>📊 Kết Quả Phân Tích</h2>
+
+                <!-- Empty State -->
+                <div class="result-empty" id="resultEmpty">
+                    <div class="result-empty-icon">⏳</div>
+                    <p>Tải lên ảnh để xem kết quả phân tích</p>
+                </div>
+
+                <!-- Loading State -->
+                <div class="result-loading" id="resultLoading">
+                    <div class="spinner"></div>
+                    <p><strong>Đang phân tích ảnh...</strong></p>
+                    <p class="progress-text">Vui lòng chờ trong khi chúng tôi xử lý ảnh X-quang của bạn</p>
+                </div>
+
+                <!-- Result Content -->
+                <div class="result-content" id="resultContent">
+                    <div class="image-container">
+                        <img id="resultImage" class="result-image" alt="Kết quả phân tích">
+                    </div>
+
+                    <div class="confidence-section">
+                        <div class="confidence-label">Độ Tin Cậy</div>
+                        <div class="confidence-display">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceFill" style="width: 0%;">
+                                    <span id="confidenceText"></span>
+                                </div>
+                            </div>
+                            <div class="confidence-percentage" id="confidencePercentage">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-details">
+                        <h3>Chi Tiết Phân Tích</h3>
+                        <div class="detail-item">
+                            <span class="detail-label">Phát Hiện Bệnh:</span>
+                            <span class="detail-value" id="diseaseDetected">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Mức Độ Nghiêm Trọng:</span>
+                            <span class="detail-value" id="severityLevel">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Thời Gian Xử Lý:</span>
+                            <span class="detail-value" id="processingTime">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Phiên Bản Mô Hình:</span>
+                            <span class="detail-value">U-Net v1.0</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Thời Gian Phân Tích:</span>
+                            <span class="detail-value" id="analysisTime">-</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary">📥 Tải Báo Cáo</button>
+                        <button class="btn-secondary">🖼️ Tải Ảnh</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        const resultEmpty = document.getElementById('resultEmpty');
+        const resultLoading = document.getElementById('resultLoading');
+        const resultContent = document.getElementById('resultContent');
+
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        const successAlert = document.getElementById('successAlert');
+
+        let selectedFile = null;
+
+        // Drag & Drop Handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('drag-over');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFileSelect(files);
+        });
+
+        // Click to Upload
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelect(e.target.files);
+        });
+
+        // File Selection Handler
+        function handleFileSelect(files) {
+            if (files.length === 0) return;
+
+            const file = files[0];
+
+            // Validation
+            if (!file.type.startsWith('image/')) {
+                showError('Vui lòng tải lên một tệp hình ảnh hợp lệ');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showError('Kích thước tệp phải nhỏ hơn 10MB');
+                return;
+            }
+
+            selectedFile = file;
+            clearError();
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                filePreview.src = e.target.result;
+                filePreview.classList.add('active');
+                dropZone.classList.add('has-file');
+
+                // Show file info
+                document.getElementById('fileSize').style.display = 'block';
+                document.getElementById('fileSizeValue').textContent =
+                    (file.size / 1024).toFixed(2) + ' KB';
+            };
+            reader.readAsDataURL(file);
+
+            clearBtn.disabled = false;
+            uploadBtn.textContent = '🚀 Phân Tích Ảnh';
+        }
+
+        // Upload & Analysis Simulation
+        uploadBtn.addEventListener('click', () => {
+            if (!selectedFile) {
+                fileInput.click();
+                return;
+            }
+
+            // Show loading state
+            resultEmpty.style.display = 'none';
+            resultContent.classList.remove('active');
+            resultLoading.classList.add('active');
+            clearError();
+
+            // Simulate API call (replace with actual backend call)
+            setTimeout(() => {
+                simulateAnalysis();
+            }, 2000);
+        });
+
+        function simulateAnalysis() {
+            // Simulate API response
+            const diseases = ['Viêm phổi', 'Lao', 'Không phát hiện bệnh'];
+            const severities = ['Thấp', 'Trung Bình', 'Cao'];
+
+            const analysisResult = {
+                imageUrl: filePreview.src,
+                confidence: Math.floor(Math.random() * 40) + 60, // 60-100%
+                diseaseDetected: Math.random() > 0.3 ? 'Có - ' + diseases[Math.floor(Math.random() * (diseases.length - 1))] : diseases[diseases.length - 1],
+                severity: severities[Math.floor(Math.random() * severities.length)],
+                processingTime: (Math.random() * 2 + 1).toFixed(2) + 's'
+            };
+
+            // Update results
+            document.getElementById('resultImage').src = analysisResult.imageUrl;
+            document.getElementById('confidenceFill').style.width = analysisResult.confidence + '%';
+            document.getElementById('confidenceFill').textContent = analysisResult.confidence + '%';
+            document.getElementById('confidencePercentage').textContent = analysisResult.confidence + '%';
+            document.getElementById('diseaseDetected').textContent = analysisResult.diseaseDetected;
+            document.getElementById('severityLevel').textContent = analysisResult.severity;
+            document.getElementById('processingTime').textContent = analysisResult.processingTime;
+            document.getElementById('analysisTime').textContent = new Date().toLocaleTimeString('vi-VN');
+
+            // Show result content
+            resultLoading.classList.remove('active');
+            resultContent.classList.add('active');
+            successAlert.classList.add('active');
+
+            setTimeout(() => {
+                successAlert.classList.remove('active');
+            }, 3000);
+        }
+
+        // Clear Handler
+        clearBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            filePreview.src = '';
+            filePreview.classList.remove('active');
+            dropZone.classList.remove('has-file');
+            clearBtn.disabled = true;
+            uploadBtn.textContent = '📁 Tải Lên Ảnh';
+
+            document.getElementById('fileSize').style.display = 'none';
+
+            resultEmpty.style.display = 'flex';
+            resultContent.classList.remove('active');
+            resultLoading.classList.remove('active');
+            clearError();
+        });
+
+        // Error Handlers
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorAlert.classList.add('active');
+            setTimeout(() => {
+                errorAlert.classList.remove('active');
+            }, 4000);
+        }
+
+        function clearError() {
+            errorAlert.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
